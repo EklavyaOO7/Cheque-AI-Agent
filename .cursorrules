@@ -1,0 +1,42 @@
+# Cheque OCR Agent — Cursor Rules
+
+## Project Context
+This is an AI-powered Cheque OCR Agent that autonomously classifies and extracts data from Indian and UK bank cheques using local LLMs (Ollama) and a HuggingFace QA model.
+
+## Architecture
+- `agent.py` — Autonomous reasoning layer (classifies cheque type, routes pipeline, retries on low confidence)
+- `api.py` — FastAPI REST endpoints (agent + direct Indian/UK endpoints)
+- `config.py` — Centralized env-var configuration (no hardcoded secrets)
+- `INDIAN_CHEQUE_PROD/` — Indian cheque pipeline (template-based region cropping → OCR → structured extraction)
+- `UK_CHEQUE_PROD/` — UK cheque pipeline (full-image OCR → structured extraction)
+- `logger.py` — Rotating file + console logger
+
+## Code Style
+- Python 3.10+
+- Use type hints for function signatures
+- Use f-strings for logging
+- All config values must come from `config.py` (never hardcode URLs, model names, or secrets)
+- Use `from config import ...` pattern in all modules
+
+## Key Rules
+- NEVER hardcode API keys, URLs, or model names — always use environment variables via `config.py`
+- NEVER use `allow_origins=["*"]` in CORS — use `CORS_ORIGINS` from config
+- All new endpoints must include `request_id` tracking and structured error responses
+- All pipeline functions must return a dict with an `"error"` key on failure (not raise exceptions)
+- Use the `logger` module for all logging — never use `print()`
+- OCR and extraction use Ollama local models — ensure connection error handling exists
+
+## Models Used
+- OCR: qwen3.5:4b (via Ollama)
+- Structured Extraction: gemma2:9b (via Ollama)
+- Payee Refinement: deepset/roberta-base-squad2 (HuggingFace, local)
+
+## Testing
+- Ollama must be running locally on port 11434
+- Test with: `curl -X POST http://localhost:2141/agent/extract/file -F "front_image=@cheque.jpg"`
+- Check `/heartbeat` for service status
+
+## Environment Setup
+- Copy `.env.example` to `.env` and configure
+- Install: `pip install -r requirements.txt`
+- Run: `python api.py`

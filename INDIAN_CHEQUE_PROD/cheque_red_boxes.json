@@ -1,0 +1,22 @@
+{
+    "image_width": 1903,
+    "image_height": 871,
+    
+    "boxes": {
+        "MICR": {
+            "box_id": 1,
+            "x": 322,
+            "y": 743,
+            "w": 1218,
+            "h": 117
+        },
+
+        "IFSC_DATE_PAYEE_AMT ": {
+            "box_id": 3,
+            "x": 20,
+            "y": 20,
+            "w": 1890,
+            "h": 480
+        }
+    }
+}
